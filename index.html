@@ -14,7 +14,7 @@
   --warn:#D9891A; --warn-soft:#FAEBD0; --warn-ink:#84490A;
   --bad:#B5384A; --bad-soft:#F7DDE1; --bad-ink:#8E2433;
   --info:#5470A6; --info-soft:#E3E8F4; --info-ink:#36508A;
-  --t-rouge:#8E2433; --t-blanc:#B89A2A; --t-rose:#D4708A; --t-petillant:#4F88A8; --t-liquoreux:#B87A1C; --t-orange:#D2691E; --t-vermouth:#6C7F3A; --t-autre:#8A8393;
+  --t-rouge:#8E2433; --t-blanc:#B89A2A; --t-rose:#D4708A; --t-petillant:#4F88A8; --t-liquoreux:#B87A1C; --t-orange:#D2691E; --t-vermouth:#6C7F3A; --t-liqueur:#2E9E7E; --t-spiritueux:#9A6B3C; --t-autre:#8A8393;
   --font-display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --radius:14px; --shadow:0 8px 30px rgba(20,10,30,.18);
@@ -213,6 +213,9 @@ html,body{margin:0}
 .btn[hidden]{display:none}
 .hdr-r{display:flex;gap:8px;align-items:center}
 .sub{white-space:pre-line}
+.filterbar{display:grid;gap:8px;justify-items:start}
+.chips[hidden]{display:none}
+.chip .cnt{opacity:.65;font-variant-numeric:tabular-nums}
 .badge{white-space:nowrap}
 .hdr-r{flex-shrink:0}
 .badge[data-on="1"]{background:var(--ok-soft);color:var(--ok-ink)}
@@ -234,14 +237,8 @@ html,body{margin:0}
   <section class="view" id="view-cave">
     <div class="tools">
       <input id="q" type="search" placeholder="Rechercher un vin, un domaine, un plat…" aria-label="Rechercher dans la cave" autocomplete="off">
-      <div class="chips" id="chips">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">Tous</button>
-        <button class="chip" type="button" data-filter="Rouge" aria-pressed="false">Rouge</button>
-        <button class="chip" type="button" data-filter="Blanc" aria-pressed="false">Blanc</button>
-        <button class="chip" type="button" data-filter="Rosé" aria-pressed="false">Rosé</button>
-        <button class="chip" type="button" data-filter="autres" aria-pressed="false">Autres</button>
-        <button class="chip" type="button" data-filter="todo" aria-pressed="false">À compléter</button>
-      </div>
+      <div class="filterbar"><button class="chip" type="button" id="filter-btn" aria-expanded="false" aria-controls="chips" aria-pressed="false"><span id="filter-label">Tous</span> <span aria-hidden="true">▾</span></button>
+        <div class="chips" id="chips" hidden></div></div>
     </div>
     <div id="list"></div>
   </section>
@@ -356,8 +353,8 @@ html,body{margin:0}
 <script>
 (function(){
 'use strict';
-var TYPES=['Rouge','Blanc','Rosé','Pétillant','Liquoreux','Orange','Vermouth','Autre'];
-var TYPE_KEY={'Rouge':'rouge','Blanc':'blanc','Rosé':'rose','Pétillant':'petillant','Liquoreux':'liquoreux','Orange':'orange','Vermouth':'vermouth','Autre':'autre'};
+var TYPES=['Rouge','Blanc','Rosé','Pétillant','Liquoreux','Orange','Vermouth','Liqueur','Spiritueux','Autre'];
+var TYPE_KEY={'Rouge':'rouge','Blanc':'blanc','Rosé':'rose','Pétillant':'petillant','Liquoreux':'liquoreux','Orange':'orange','Vermouth':'vermouth','Liqueur':'liqueur','Spiritueux':'spiritueux','Autre':'autre'};
 var YEAR=new Date().getFullYear();
 var BOTTLE='<svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2h5v6c0 1.5 3 3.2 3 7v13a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6.5 29V15c0-3.8 3-5.5 3-7V2z"/><path d="M6.5 19h11"/></svg>';
 
@@ -370,7 +367,7 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function normType(t){var s=norm(t);
   if(s.indexOf('rouge')>-1)return 'Rouge'; if(s.indexOf('blanc')>-1)return 'Blanc'; if(s.indexOf('ros')===0||s.indexOf('rose')>-1)return 'Rosé';
   if(/petill|champ|mousseux|cremant|bulle/.test(s))return 'Pétillant'; if(/liquor|moelleux|doux/.test(s))return 'Liquoreux';
-  if(s.indexOf('orange')>-1)return 'Orange'; if(/vermou/.test(s))return 'Vermouth'; return 'Autre';}
+  if(s.indexOf('orange')>-1)return 'Orange'; if(/vermou/.test(s))return 'Vermouth'; if(s.indexOf('liqueur')>-1)return 'Liqueur'; if(/spiritu|pastis|whisk|rhum|cognac|armagnac|vodka|calvados|eau de vie/.test(s))return 'Spiritueux'; return 'Autre';}
 
 /* ---------- état ---------- */
 var db=null, userApi=null, sampleFn=null, imgLimits=null, sampleState='pending';
@@ -481,9 +478,19 @@ function renderHeader(){
   var og=['Achat'];all.forEach(function(w){if(w.origin&&og.indexOf(w.origin)<0)og.push(w.origin);});
   $('#origins').innerHTML=og.map(function(o){return '<option value="'+esc(o)+'">';}).join('');
 }
+function renderFilters(){
+  var all=allWines(), counts={}, todo=0;
+  all.forEach(function(w){var t=normType(w.type);counts[t]=(counts[t]||0)+1;if(w.todo)todo++;});
+  var items=[['all','Tous',all.length]];
+  TYPES.forEach(function(t){if(counts[t]||filterType===t)items.push([t,t,counts[t]||0]);});
+  if(todo||filterType==='todo')items.push(['todo','À compléter',todo]);
+  $('#chips').innerHTML=items.map(function(i){return '<button class="chip" type="button" data-filter="'+i[0]+'" aria-pressed="'+(i[0]===filterType?'true':'false')+'">'+i[1]+(i[0]==='all'?'':' <span class="cnt">'+i[2]+'</span>')+'</button>';}).join('');
+  var cur=items.filter(function(i){return i[0]===filterType;})[0]||items[0];
+  $('#filter-label').textContent=cur[1];
+  $('#filter-btn').setAttribute('aria-pressed',filterType==='all'?'false':'true');
+}
 function matches(w){
-  if(filterType==='autres'){if(['Rouge','Blanc','Rosé'].indexOf(normType(w.type))>-1)return false;}
-  else if(filterType==='todo'){if(!w.todo)return false;}
+  if(filterType==='todo'){if(!w.todo)return false;}
   else if(filterType!=='all'&&normType(w.type)!==filterType)return false;
   if(!query)return true;
   var hay=norm([w.name,w.producer,w.region,w.vintage,w.pairing,w.origin,w.grapes,w.location].join(' '));
@@ -559,7 +566,7 @@ function renderTabs(){
 }
 function render(){
   renderHeader(); renderTabs();
-  if(view==='cave')renderCave(); else if(view==='suivi')renderSuivi(); else renderAddUI();
+  if(view==='cave'){renderFilters();renderCave();} else if(view==='suivi')renderSuivi(); else renderAddUI();
   $$('#sheet-form input,#sheet-form select,#sheet-form textarea,#sheet-save,#sheet-del,#sheet-photo-del').forEach(function(el){el.disabled=!canWrite;});
 }
 
@@ -760,8 +767,11 @@ hookWindow($('#sheet-fields')); hookWindow($('#add-fields'));
 fillForm($('#add-fields'),{qty:1,origin:'Achat',type:'Rouge'});
 $('#list').addEventListener('click',onListClick); $('#prio').addEventListener('click',onListClick);
 $('#q').addEventListener('input',function(e){query=e.target.value;renderCave();});
-$('#chips').addEventListener('click',function(e){var b=e.target.closest('[data-filter]');if(!b)return;filterType=b.dataset.filter;
-  $$('#chips .chip').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});renderCave();});
+function setFilterOpen(o){$('#chips').hidden=!o;$('#filter-btn').setAttribute('aria-expanded',o?'true':'false');}
+$('#filter-btn').addEventListener('click',function(e){e.stopPropagation();setFilterOpen($('#chips').hidden);});
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('[data-filter]');if(!b)return;filterType=b.dataset.filter;setFilterOpen(false);renderFilters();renderCave();});
+document.addEventListener('click',function(e){if(!e.target.closest('.filterbar'))setFilterOpen(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')setFilterOpen(false);});
 $('#sheet').addEventListener('click',function(e){if(e.target.closest('[data-close]'))closeSheet();});
 $('#sheet-form').addEventListener('submit',saveSheet);
 $('#sheet-del').addEventListener('click',deleteWine);
