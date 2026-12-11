@@ -212,6 +212,9 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 html,body{margin:0}
 .btn[hidden]{display:none}
 .hdr-r{display:flex;gap:8px;align-items:center}
+.sub{white-space:pre-line}
+.badge{white-space:nowrap}
+.hdr-r{flex-shrink:0}
 .badge[data-on="1"]{background:var(--ok-soft);color:var(--ok-ink)}
 .badge[data-on="0"]{background:var(--bad-soft);color:var(--bad-ink)}
 .lead2{margin:0;font-size:13px;color:var(--muted)}
@@ -473,7 +476,7 @@ function renderHeader(){
   var all=allWines(), b=0, n=0;
   all.forEach(function(w){var q=w.qty||0;b+=q;if(q>0){var k=statusOf(w).key;if(k==='now'||k==='urgent'||k==='libre')n+=q;}});
   var wq=all.filter(function(w){return w.todo&&w.photo;}).length;
-  $('#hdr-sub').textContent=loaded?(pl(b,'bouteille')+' · '+n+' à boire maintenant'+(wq?' · '+wq+' à lire par Claude':'')):'Chargement…';
+  $('#hdr-sub').textContent=loaded?(pl(b,'bouteille')+'\n'+n+' à boire maintenant'+(wq?'\n'+wq+' à lire par Claude':'')):'Chargement…';
   var nb=$('#net-badge');nb.textContent=navigator.onLine?'En ligne':'Hors ligne';nb.dataset.on=navigator.onLine?'1':'0';
   var og=['Achat'];all.forEach(function(w){if(w.origin&&og.indexOf(w.origin)<0)og.push(w.origin);});
   $('#origins').innerHTML=og.map(function(o){return '<option value="'+esc(o)+'">';}).join('');
