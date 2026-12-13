@@ -347,7 +347,7 @@ html,body{margin:0}
 </div>
 <div class="sheet" id="lb" hidden><div class="sheet-back"></div><img id="lb-img" alt="Photo de la bouteille"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<datalist id="origins"></datalist>
+
 </div>
 
 <script>
@@ -407,7 +407,9 @@ function fieldsHTML(p){
   +'<div class="row2"><div class="field"><label for="'+p+'-producer">Domaine / producteur</label><input id="'+p+'-producer" name="producer" autocomplete="off"></div>'
   +'<div class="field"><label for="'+p+'-region">Région</label><input id="'+p+'-region" name="region" autocomplete="off"></div></div>'
   +'<div class="row2"><div class="field"><label for="'+p+'-qty">Quantité</label><input id="'+p+'-qty" name="qty" type="number" inputmode="numeric" min="0" step="1" value="1"></div>'
-  +'<div class="field"><label for="'+p+'-origin">Origine</label><input id="'+p+'-origin" name="origin" list="origins" autocomplete="off" placeholder="Achat, ou offert par…"></div></div>'
+  +'<div class="field"><label for="'+p+'-origin">Origine</label><select id="'+p+'-origin" name="origin"><option value="">Non précisée</option><option value="Achat">Achat</option><option value="Offert">Offert</option></select></div></div>'
+  +'<div class="gift" data-gift hidden><div class="row2"><div class="field"><label for="'+p+'-giftFrom">Offert par</label><input id="'+p+'-giftFrom" name="giftFrom" autocomplete="off" placeholder="Prénom"></div>'
+  +'<div class="field"><label for="'+p+'-giftWhen">Date / occasion</label><input id="'+p+'-giftWhen" name="giftWhen" autocomplete="off" placeholder="Noël 2025, anniversaire…"></div></div></div>'
   +'<div class="field"><label for="'+p+'-pairing">Accords mets</label><textarea id="'+p+'-pairing" name="pairing" rows="2" placeholder="Viandes rouges, fromages affinés…"></textarea></div>'
   +'<label class="check" for="'+p+'-apero"><input type="checkbox" id="'+p+'-apero" name="apero"> Convient à l’apéritif</label>'
   +'<label class="check" for="'+p+'-todo"><input type="checkbox" id="'+p+'-todo" name="todo"> À compléter plus tard</label>'
@@ -423,25 +425,29 @@ function fieldsHTML(p){
 }
 function fld(root,n){return root.querySelector('[name="'+n+'"]');}
 function fillForm(root,d){
-  ['name','type','vintage','producer','region','grapes','qty','origin','pairing','drinkFrom','drinkTo','location','price','priceCur','rating','notes'].forEach(function(k){
+  if(d.origin&&d.origin!=='Achat'&&d.origin!=='Offert')d=Object.assign({},d,{giftFrom:d.giftFrom||d.origin,origin:'Offert'});
+  ['name','type','vintage','producer','region','grapes','qty','origin','pairing','drinkFrom','drinkTo','location','price','priceCur','rating','notes','giftFrom','giftWhen'].forEach(function(k){
     var el=fld(root,k); if(!el)return; var v=d[k];
     if(k==='type')v=TYPES.indexOf(v)>-1?v:'Rouge';
     if(k==='priceCur')v=(v==='CHF')?'CHF':'EUR';
     el.value=(v==null?'':v);
   });
   fld(root,'apero').checked=!!d.apero; fld(root,'todo').checked=!!d.todo;
-  root.dataset.estimated=d.estimated?'1':'0'; updateHint(root);
+  root.dataset.estimated=d.estimated?'1':'0'; updateHint(root); toggleGift(root);
 }
+function toggleGift(root){var g=root.querySelector('[data-gift]');if(g)g.hidden=fld(root,'origin').value!=='Offert';}
+function giftInfo(w){var o=w.origin||'',legacy=(o&&o!=='Achat'&&o!=='Offert')?o:'';return {gift:o==='Offert'||!!legacy,from:w.giftFrom||legacy,when:w.giftWhen||''};}
 function readForm(root){
   function s(n){return fld(root,n).value.trim();}
   function n(k){var v=fld(root,k).value.trim();if(v==='')return null;var x=Number(v.replace(',','.'));return isFinite(x)?x:null;}
   var q=n('qty');
   return {name:s('name'),type:fld(root,'type').value,producer:s('producer'),region:s('region'),vintage:n('vintage'),grapes:s('grapes'),pairing:s('pairing'),
     apero:fld(root,'apero').checked,todo:fld(root,'todo').checked,drinkFrom:n('drinkFrom'),drinkTo:n('drinkTo'),location:s('location'),price:n('price'),priceCur:fld(root,'priceCur').value,rating:n('rating'),
-    origin:s('origin'),notes:s('notes'),qty:Math.max(0,Math.round(q==null?0:q)),estimated:root.dataset.estimated==='1'};
+    origin:fld(root,'origin').value,giftFrom:fld(root,'origin').value==='Offert'?s('giftFrom'):'',giftWhen:fld(root,'origin').value==='Offert'?s('giftWhen'):'',notes:s('notes'),qty:Math.max(0,Math.round(q==null?0:q)),estimated:root.dataset.estimated==='1'};
 }
 function updateHint(root){var h=root.querySelector('[data-hint]');if(h)h.hidden=root.dataset.estimated!=='1';}
 function hookWindow(root){
+  fld(root,'origin').addEventListener('change',function(){toggleGift(root);});
   ['drinkFrom','drinkTo'].forEach(function(k){fld(root,k).addEventListener('input',function(){root.dataset.estimated='0';updateHint(root);});});
 }
 function checkWindow(d){
@@ -464,7 +470,7 @@ function wineCard(w){
    +(sub?'<span class="wine-sub">'+sub+'</span>':'')
    +(w.pairing?'<span class="wine-pair">'+esc(w.pairing)+'</span>':'')
    +'<span class="tags"><span class="pill '+st.key+'">'+st.label+'</span><span>'+esc(periodText(w))+'</span>'
-   +(w.todo?'<span class="pill urgent">À compléter</span>':'')+(w.apero?'<span class="tag">Apéro</span>':'')+(w.price!=null&&w.price!==''?'<span class="tag">'+esc(w.price)+(w.priceCur==='CHF'?' CHF':' €')+'</span>':'')+(w.origin?'<span class="tag">'+esc(w.origin)+'</span>':'')+'</span></span></button>'
+   +(w.todo?'<span class="pill urgent">À compléter</span>':'')+(w.apero?'<span class="tag">Apéro</span>':'')+(w.price!=null&&w.price!==''?'<span class="tag">'+esc(w.price)+(w.priceCur==='CHF'?' CHF':' €')+'</span>':'')+(function(){var g=giftInfo(w);return g.gift?'<span class="tag">Offert'+(g.from?' par '+esc(g.from):'')+'</span>':'';})()+'</span></span></button>'
    +'<div class="stepper"><button type="button" data-act="inc" data-id="'+esc(w.id)+'" aria-label="Ajouter une bouteille : '+esc(w.name)+'"'+(canWrite?'':' disabled')+'>+</button>'
    +'<output aria-label="Quantité">'+(w.qty||0)+'</output>'
    +'<button type="button" data-act="dec" data-id="'+esc(w.id)+'" aria-label="Sortir une bouteille : '+esc(w.name)+'"'+(canWrite?'':' disabled')+'>−</button></div></article>';
@@ -475,8 +481,6 @@ function renderHeader(){
   var wq=all.filter(function(w){return w.todo&&w.photo;}).length;
   $('#hdr-sub').textContent=loaded?(pl(b,'bouteille')+'\n'+n+' à boire maintenant'+(wq?'\n'+wq+' à lire par Claude':'')):'Chargement…';
   var nb=$('#net-badge');nb.textContent=navigator.onLine?'En ligne':'Hors ligne';nb.dataset.on=navigator.onLine?'1':'0';
-  var og=['Achat'];all.forEach(function(w){if(w.origin&&og.indexOf(w.origin)<0)og.push(w.origin);});
-  $('#origins').innerHTML=og.map(function(o){return '<option value="'+esc(o)+'">';}).join('');
 }
 function renderFilters(){
   var all=allWines(), counts={}, todo=0;
@@ -493,7 +497,7 @@ function matches(w){
   if(filterType==='todo'){if(!w.todo)return false;}
   else if(filterType!=='all'&&normType(w.type)!==filterType)return false;
   if(!query)return true;
-  var hay=norm([w.name,w.producer,w.region,w.vintage,w.pairing,w.origin,w.grapes,w.location].join(' '));
+  var hay=norm([w.name,w.producer,w.region,w.vintage,w.pairing,w.origin,w.giftFrom,w.giftWhen,w.grapes,w.location].join(' '));
   return norm(query).split(/\s+/).every(function(t){return hay.indexOf(t)>-1;});
 }
 function stateNotice(){
