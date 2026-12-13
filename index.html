@@ -14,7 +14,7 @@
   --warn:#D9891A; --warn-soft:#FAEBD0; --warn-ink:#84490A;
   --bad:#B5384A; --bad-soft:#F7DDE1; --bad-ink:#8E2433;
   --info:#5470A6; --info-soft:#E3E8F4; --info-ink:#36508A;
-  --t-rouge:#8E2433; --t-blanc:#B89A2A; --t-rose:#D4708A; --t-petillant:#4F88A8; --t-liquoreux:#B87A1C; --t-orange:#D2691E; --t-vermouth:#6C7F3A; --t-liqueur:#2E9E7E; --t-spiritueux:#9A6B3C; --t-autre:#8A8393;
+  --t-rouge:#8E2433; --t-blanc:#B89A2A; --t-rose:#D4708A; --t-petillant:#4F88A8; --t-liquoreux:#B87A1C; --t-orange:#D2691E; --t-vermouth:#6C7F3A; --t-liqueur:#2E9E7E; --t-spiritueux:#9A6B3C; --t-hydromel:#D9A21B; --t-autre:#8A8393;
   --font-display:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --radius:14px; --shadow:0 8px 30px rgba(20,10,30,.18);
@@ -353,8 +353,8 @@ html,body{margin:0}
 <script>
 (function(){
 'use strict';
-var TYPES=['Rouge','Blanc','Rosé','Pétillant','Liquoreux','Orange','Vermouth','Liqueur','Spiritueux','Autre'];
-var TYPE_KEY={'Rouge':'rouge','Blanc':'blanc','Rosé':'rose','Pétillant':'petillant','Liquoreux':'liquoreux','Orange':'orange','Vermouth':'vermouth','Liqueur':'liqueur','Spiritueux':'spiritueux','Autre':'autre'};
+var TYPES=['Rouge','Blanc','Rosé','Pétillant','Liquoreux','Orange','Vermouth','Liqueur','Spiritueux','Hydromel','Autre'];
+var TYPE_KEY={'Rouge':'rouge','Blanc':'blanc','Rosé':'rose','Pétillant':'petillant','Liquoreux':'liquoreux','Orange':'orange','Vermouth':'vermouth','Liqueur':'liqueur','Spiritueux':'spiritueux','Hydromel':'hydromel','Autre':'autre'};
 var YEAR=new Date().getFullYear();
 var BOTTLE='<svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2h5v6c0 1.5 3 3.2 3 7v13a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6.5 29V15c0-3.8 3-5.5 3-7V2z"/><path d="M6.5 19h11"/></svg>';
 
@@ -367,7 +367,7 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function normType(t){var s=norm(t);
   if(s.indexOf('rouge')>-1)return 'Rouge'; if(s.indexOf('blanc')>-1)return 'Blanc'; if(s.indexOf('ros')===0||s.indexOf('rose')>-1)return 'Rosé';
   if(/petill|champ|mousseux|cremant|bulle/.test(s))return 'Pétillant'; if(/liquor|moelleux|doux/.test(s))return 'Liquoreux';
-  if(s.indexOf('orange')>-1)return 'Orange'; if(/vermou/.test(s))return 'Vermouth'; if(s.indexOf('liqueur')>-1)return 'Liqueur'; if(/spiritu|pastis|whisk|rhum|cognac|armagnac|vodka|calvados|eau de vie/.test(s))return 'Spiritueux'; return 'Autre';}
+  if(s.indexOf('orange')>-1)return 'Orange'; if(/hydromel|mead/.test(s))return 'Hydromel'; if(/vermou/.test(s))return 'Vermouth'; if(s.indexOf('liqueur')>-1)return 'Liqueur'; if(/spiritu|pastis|whisk|rhum|cognac|armagnac|vodka|calvados|eau de vie/.test(s))return 'Spiritueux'; return 'Autre';}
 
 /* ---------- état ---------- */
 var db=null, userApi=null, sampleFn=null, imgLimits=null, sampleState='pending';
