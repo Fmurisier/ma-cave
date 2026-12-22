@@ -59,7 +59,7 @@ main{padding:16px 0 calc(104px + env(safe-area-inset-bottom,0px))}
 /* Onglets */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.tabbar-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tabbar-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:500}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-current="page"]{color:var(--accent-text);background:var(--accent-soft)}
@@ -207,6 +207,26 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 .hist{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (min-width:700px){.sheet{align-items:center}.sheet-panel{border-radius:22px;max-height:88%}}
 
+
+.ck-bar{margin-bottom:12px}
+.ck-bar summary{cursor:pointer;font-weight:600;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.ck-bar[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.ck-pantry{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius)}
+.ck-pantry label{display:flex;align-items:center;gap:8px;font-size:14px}
+.ck-pantry small{color:var(--muted)}
+.ck-sec{font-family:var(--font-display);font-size:18px;margin:18px 0 8px}
+.ck{margin-bottom:10px}
+.ck h3{font-family:var(--font-display);font-size:17px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ck .st{font-family:var(--font-body);font-size:12px;font-weight:600;border-radius:12px;padding:2px 10px}
+.ck .st.ok{background:var(--ok-soft);color:var(--ok-ink)}
+.ck .st.no{background:var(--accent-soft);color:var(--accent-text)}
+.ck ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:2px}
+.ck li{font-size:14px;display:flex;gap:8px}
+.ck li .q{min-width:44px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck li.miss{color:var(--accent-text);font-weight:600}
+.ck li.have .b{color:var(--ok-ink)}
+.ck p{margin:0;font-size:13.5px;color:var(--muted)}
+.ck-empty{color:var(--muted);text-align:center;padding:24px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -277,6 +297,13 @@ html,body{margin:0}
     </form>
   </section>
 
+  <section class="view" id="view-cocktails" hidden>
+    <details class="ck-bar" id="ck-bar"><summary id="ck-sum">Mon bar : ce que j’ai déjà</summary><div class="ck-pantry" id="ck-pantry"></div></details>
+    <div class="filterbar"><button class="chip" type="button" id="ck-only" aria-pressed="false">Seulement ceux que je peux faire</button></div>
+    <div id="ck-list"></div>
+    <p class="foot">Les bouteilles viennent de ta cave (quantité supérieure à 0). Coche dans « Mon bar » ce que tu as déjà à la maison : le reste s’affiche en rouge, à acheter.</p>
+  </section>
+
   <section class="view" id="view-suivi" hidden>
     <div class="tiles" id="tiles"></div>
     <h2 class="h2">À sortir en priorité</h2>
@@ -300,6 +327,7 @@ html,body{margin:0}
 <nav class="tabbar" aria-label="Navigation"><div class="tabbar-in">
   <a class="tab" href="#cave" data-tab="cave"><svg viewBox="0 0 24 24"><path d="M9.5 2.5h5v5c0 1.4 3 3 3 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 6.5 21v-7c0-3.5 3-5.1 3-6.5v-5z"/><path d="M6.5 15h11"/></svg>Cave</a>
   <a class="tab" href="#ajouter" data-tab="ajouter"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.3"/></svg>Ajouter</a>
+  <a class="tab" href="#cocktails" data-tab="cocktails"><svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/></svg>Cocktails</a>
   <a class="tab" href="#suivi" data-tab="suivi"><svg viewBox="0 0 24 24"><path d="M3 6h9M8 12h12M5 18h10"/></svg>Suivi</a>
 </div></nav>
 
@@ -567,11 +595,11 @@ function renderTimeline(all){
 }
 function renderTabs(){
   $$('.tab').forEach(function(a){if(a.dataset.tab===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  ['cave','ajouter','suivi'].forEach(function(v){$('#view-'+v).hidden=(v!==view);});
+  ['cave','ajouter','suivi','cocktails'].forEach(function(v){$('#view-'+v).hidden=(v!==view);});
 }
 function render(){
   renderHeader(); renderTabs();
-  if(view==='cave'){renderFilters();renderCave();} else if(view==='suivi')renderSuivi(); else renderAddUI();
+  if(view==='cave'){renderFilters();renderCave();} else if(view==='suivi')renderSuivi(); else if(view==='cocktails')renderCocktails(); else renderAddUI();
   $$('#sheet-form input,#sheet-form select,#sheet-form textarea,#sheet-save,#sheet-del').forEach(function(el){el.disabled=!canWrite;});
 }
 
@@ -778,7 +806,88 @@ async function addWine(e){
 }
 
 /* ---------- navigation ---------- */
-function route(){var h=location.hash.replace('#','');view=(h==='ajouter'||h==='suivi')?h:'cave';render();window.scrollTo(0,0);}
+
+/* ---------- cocktails ---------- */
+var BOT={
+  gin:/\bgin\b|bombay|htk/, vodka:/stumbras/, peach:/absolut peach/, keglevich:/keglevich/, tequila:/pistoleros|tequila/,
+  rhum:/bacardi/, whisky:/ballantine/, cognac:/baupreau|cognac/, aperol:/aperol/, bitterol:/bitterol/,
+  vermrouge:/martini rosso|1890.*rouge/, lillet:/lillet/, prosecco:/prosecco/, bulles:/petillant|prosecco|champagne|\bbrut\b/,
+  curacao:/blue curacao/, pisang:/pisang/, soho:/soho.*litchi/, coco:/coconut/, limoncello:/limoncello/, baileys:/baileys/,
+  elisira:/elisira/, diamanda:/diamanda/, pastis:/pastis/, porto:/porto|sandeman/, hydromel:/hydromel/,
+  hydropomme:/hydromel.*pomme/, hydrooriginal:/hydromel.*original/, soplica:/soplica/, couilles:/couilles de singe/,
+  nozeco:/nozeco/, morand:/morand/
+};
+var BOTN={gin:'Gin',vodka:'Vodka',peach:'Vodka pêche',keglevich:'Vodka pamplemousse',tequila:'Tequila',rhum:'Rhum',whisky:'Whisky',cognac:'Cognac',aperol:'Aperol',bitterol:'Bitterol',vermrouge:'Vermouth rouge',lillet:'Lillet',prosecco:'Prosecco',bulles:'Vin pétillant',curacao:'Blue Curaçao',pisang:'Pisang',soho:'Soho litchi',coco:'Liqueur de coco',limoncello:'Limoncello',baileys:'Baileys',elisira:'Liqueur de mandarine',diamanda:'Liqueur d’amande',pastis:'Pastis',porto:'Porto',hydromel:'Hydromel',hydropomme:'Hydromel pomme-cannelle',hydrooriginal:'Hydromel original',soplica:'Liqueur de myrtille',couilles:'Couilles de Singe',nozeco:'Nozeco',morand:'Sirop Morand'};
+var EXTRA={tonic:'Tonic',soda:'Eau gazeuse / soda',citron:'Citron jaune',citronvert:'Citron vert',orange:'Orange',jusorange:'Jus d’orange',pamplemousse:'Jus de pamplemousse',ananas:'Jus d’ananas',gingerbeer:'Ginger beer',limonade:'Limonade',sucre:'Sirop de sucre',menthe:'Menthe',sel:'Sel',cafe:'Café chaud'};
+var COCKTAILS=[
+ ['Apéritifs','Spritz Aperol',[['6 cl','prosecco'],['4 cl','aperol'],['2 cl','soda'],['1','orange','tranche']],'Glaçons dans un grand verre, prosecco, Aperol, un trait d’eau gazeuse, tranche d’orange.'],
+ ['Apéritifs','Spritz Bitterol',[['6 cl','prosecco'],['4 cl','bitterol'],['2 cl','soda'],['1','orange','tranche']],'Comme un spritz Aperol, avec le Bitterol : un peu plus amer.'],
+ ['Apéritifs','Americano',[['3 cl','vermrouge'],['3 cl','bitterol'],['','soda','à compléter'],['1','orange','zeste']],'Glaçons, vermouth, Bitterol, on complète de soda. Zeste d’orange.'],
+ ['Apéritifs','Negroni léger',[['3 cl','gin'],['3 cl','vermrouge'],['3 cl','bitterol'],['1','orange','zeste']],'Mélanger sur glace. Sans Campari, le Bitterol le rend plus léger.'],
+ ['Apéritifs','Lillet tonic',[['6 cl','lillet'],['10 cl','tonic'],['1','citron','zeste']],'Glaçons, Lillet bien frais, tonic, zeste de citron.'],
+ ['Apéritifs','Spritz limoncello',[['4 cl','limoncello'],['6 cl','prosecco'],['2 cl','soda'],['4','menthe','feuilles']],'Menthe froissée, glaçons, limoncello, prosecco, un trait de soda.'],
+ ['Apéritifs','Kir myrtille',[['2 cl','soplica'],['10 cl','bulles']],'Liqueur au fond de la flûte, on complète de pétillant bien frais.'],
+ ['Apéritifs','Kir cerise',[['2 cl','couilles'],['10 cl','bulles']],'Couilles de Singe au fond de la flûte, on complète de pétillant.'],
+ ['Apéritifs','Spritz sans alcool',[['3 cl','morand'],['10 cl','nozeco'],['1','orange','tranche']],'Sirop Morand, Nozeco bien frais, glaçons, tranche d’orange.'],
+ ['Gin et vodka','Gin tonic',[['5 cl','gin'],['15 cl','tonic'],['1','citronvert','tranche']],'Beaucoup de glace, gin, tonic versé doucement, tranche de citron vert.'],
+ ['Gin et vodka','Gin Collins',[['5 cl','gin'],['2,5 cl','citron','jus pressé'],['2 c. à c.','sucre'],['','soda','à compléter']],'Recette du dos de la bouteille Bombay : gin, citron, sucre, on complète de soda.'],
+ ['Gin et vodka','French 75',[['3 cl','gin'],['1,5 cl','citron','jus'],['1,5 cl','sucre'],['6 cl','bulles']],'Shaker gin, citron et sucre sur glace, filtrer dans une flûte, compléter de brut.'],
+ ['Gin et vodka','Gin Lillet',[['5 cl','gin'],['5 cl','lillet'],['1','citron','zeste']],'Mélanger sur glace, zeste de citron.'],
+ ['Gin et vodka','Moscow Mule',[['5 cl','vodka'],['12 cl','gingerbeer'],['1','citronvert','jus']],'Glaçons, vodka, jus de citron vert, ginger beer.'],
+ ['Gin et vodka','Bellini express',[['3 cl','peach'],['9 cl','prosecco']],'Vodka pêche au fond de la flûte, prosecco bien frais.'],
+ ['Gin et vodka','Vodka pamplemousse tonic',[['5 cl','keglevich'],['10 cl','tonic']],'Glaçons, Keglevich, tonic.'],
+ ['Tropical','Blue Lagoon',[['3 cl','vodka'],['2 cl','curacao'],['12 cl','limonade']],'Glaçons, vodka, Blue Curaçao, on complète de limonade.'],
+ ['Tropical','Soho orange',[['1/3','soho'],['2/3','jusorange']],'Recette du dos de la bouteille : un tiers de Soho, deux tiers de jus d’orange.'],
+ ['Tropical','Soho lagon bleu',[['4/10','soho'],['4/10','pamplemousse'],['2/10','curacao']],'Recette du dos de la bouteille, sur glace.'],
+ ['Tropical','Blue Margarita',[['5 cl','tequila'],['2 cl','curacao'],['2,5 cl','citronvert','jus'],['','sel','bord du verre']],'Givrer le verre au sel, secouer tequila, curaçao et citron vert sur glace.'],
+ ['Tropical','Paloma',[['5 cl','tequila'],['10 cl','pamplemousse'],['1,5 cl','citronvert','jus'],['','soda','à compléter']],'Glaçons, tequila, pamplemousse, citron vert, un trait de soda.'],
+ ['Tropical','Coco-banane',[['3 cl','rhum'],['2 cl','coco'],['2 cl','pisang'],['8 cl','ananas']],'Secouer sur glace. Goûte d’abord la liqueur de coco avant de doser.'],
+ ['Tropical','Pisang orange',[['4 cl','pisang'],['3 cl','vodka'],['10 cl','jusorange']],'Long drink : glaçons, Pisang, vodka, jus d’orange.'],
+ ['Tropical','Fuego Mule',[['5 cl','rhum'],['12 cl','gingerbeer'],['1','citronvert','jus']],'Rhum épicé, jus de citron vert, ginger beer, sur beaucoup de glace.'],
+ ['Hiver et digestifs','Hydromel chaud',[['15 cl','hydropomme'],['1','orange','zeste']],'Chauffer doucement sans bouillir, zeste d’orange.'],
+ ['Hiver et digestifs','Rusty Nail maison',[['5 cl','whisky'],['2 cl','hydrooriginal']],'Sur un gros glaçon, remuer. Le miel de l’hydromel remplace la liqueur d’origine.'],
+ ['Hiver et digestifs','Sidecar',[['5 cl','cognac'],['2 cl','elisira'],['2 cl','citron','jus']],'Secouer sur glace, filtrer dans un verre froid. La mandarine remplace le triple sec.'],
+ ['Hiver et digestifs','Mauresque',[['4 cl','pastis'],['2 cl','diamanda'],['15 cl','eau','eau fraîche']],'Pastis et liqueur d’amande (en place de l’orgeat), eau bien fraîche.'],
+ ['Hiver et digestifs','Porto tonic',[['5 cl','porto'],['10 cl','tonic'],['1','citron','zeste']],'Glaçons, porto, tonic, zeste de citron.'],
+ ['Hiver et digestifs','Baileys café',[['5 cl','baileys'],['10 cl','cafe']],'Baileys dans un café chaud. Ou simplement sur glace.']
+];
+EXTRA.eau=null;
+function ckInStock(key){var re=BOT[key];return allWines().filter(function(w){return !w.deleted&&(w.qty||0)>0&&re.test(norm([w.name,w.producer,w.type].join(' ')));});}
+function ckPantry(){return Store.getMeta('pantry')||{};}
+function ckStatus(c,pan,stock){
+  var ing=c[2].map(function(i){
+    var k=i[1];
+    if(BOT[k]){var m=stock[k]||[];return {q:i[0],k:k,bottle:true,ok:m.length>0,label:m.length?m.slice(0,2).map(function(w){return w.name;}).join(' ou '):BOTN[k]+' (aucune en cave)',note:i[2]};}
+    if(k==='eau')return {q:i[0],k:k,bottle:false,ok:true,label:'Eau fraîche',note:''};
+    return {q:i[0],k:k,bottle:false,ok:!!pan[k],label:EXTRA[k],note:i[2]};
+  });
+  return {ing:ing,ready:ing.every(function(x){return x.ok;}),canBottles:ing.every(function(x){return !x.bottle||x.ok;})};
+}
+function renderCocktails(){
+  var pan=ckPantry(), stock={}; Object.keys(BOT).forEach(function(k){stock[k]=ckInStock(k);});
+  var st=COCKTAILS.map(function(c){return ckStatus(c,pan,stock);});
+  // mon bar
+  var uses={}; COCKTAILS.forEach(function(c,i){c[2].forEach(function(x){if(EXTRA[x[1]])uses[x[1]]=(uses[x[1]]||0)+1;});});
+  var keys=Object.keys(EXTRA).filter(function(k){return EXTRA[k];}).sort(function(a,b){return (uses[b]||0)-(uses[a]||0);});
+  $('#ck-pantry').innerHTML=keys.map(function(k){return '<label><input type="checkbox" data-px="'+k+'"'+(pan[k]?' checked':'')+'> <span>'+esc(EXTRA[k])+' <small>('+(uses[k]||0)+')</small></span></label>';}).join('');
+  var nReady=st.filter(function(x){return x.ready;}).length;
+  $('#ck-sum').textContent='Mon bar : ce que j’ai déjà ('+nReady+' cocktails prêts sur '+COCKTAILS.length+')';
+  var only=$('#ck-only').getAttribute('aria-pressed')==='true', h='', cur='', shown=0;
+  COCKTAILS.forEach(function(c,i){
+    var s=st[i]; if(only&&!s.ready)return;
+    if(c[0]!==cur){cur=c[0];h+='<h2 class="ck-sec">'+esc(cur)+'</h2>';}
+    var miss=s.ing.filter(function(x){return !x.ok;});
+    var badge=s.ready?'<span class="st ok">Prêt</span>':(s.canBottles?'<span class="st no">À acheter : '+miss.map(function(x){return esc(x.label.toLowerCase());}).join(', ')+'</span>':'<span class="st no">Bouteille manquante</span>');
+    h+='<article class="card ck"><h3>'+esc(c[1])+badge+'</h3><ul>'+s.ing.map(function(x){
+      return '<li class="'+(x.ok?'have':'miss')+'"><span class="q">'+esc(x.q)+'</span><span class="b">'+esc(x.label)+(x.note?' <small>('+esc(x.note)+')</small>':'')+(x.ok?'':' + à ajouter')+'</span></li>';
+    }).join('')+'</ul><p>'+esc(c[3])+'</p></article>'; shown++;
+  });
+  $('#ck-list').innerHTML=shown?h:'<p class="ck-empty">Aucun cocktail prêt pour le moment. Coche ce que tu as dans « Mon bar ».</p>';
+}
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.px){var p=Object.assign({},ckPantry());if(t.checked)p[t.dataset.px]=1;else delete p[t.dataset.px];Store.setMeta('pantry',p);renderCocktails();}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ck-only');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');renderCocktails();}});
+
+function route(){var h=location.hash.replace('#','');view=(h==='ajouter'||h==='suivi'||h==='cocktails')?h:'cave';render();window.scrollTo(0,0);}
 function go(v){if(location.hash==='#'+v)route();else location.hash='#'+v;}
 
 /* ---------- démarrage ---------- */
