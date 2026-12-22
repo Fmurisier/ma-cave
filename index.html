@@ -163,7 +163,8 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 .prio{display:grid;gap:8px}
 .prio-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
 .prio-row b{font-family:var(--font-display);font-size:15px}
-.prio-main{min-width:0;display:grid;gap:4px}
+.prio-main{min-width:0;display:grid;gap:4px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;flex:1}
+.tl-label,.bar{cursor:pointer}
 .tl-card{padding:12px 0 12px 12px;overflow:hidden}
 .tl-wrap{display:flex}
 .tl-labels{flex:0 0 118px;min-width:0}
@@ -560,8 +561,8 @@ function renderSuivi(){
     var ka=order[statusOf(a).key],kb=order[statusOf(b).key];if(ka!==kb)return ka-kb;
     var ta=num(a.drinkTo),tb=num(b.drinkTo);ta=ta==null?9999:ta;tb=tb==null?9999:tb;return ta-tb;}).slice(0,8);
   $('#prio').innerHTML=!loaded?'<div class="skel"></div>':prio.length?prio.map(function(w){var st=statusOf(w);
-    return '<div class="prio-row"><div class="prio-main"><span><b>'+esc(w.name)+'</b> <span class="muted">'+esc(w.vintage==null?'':w.vintage)+'</span></span>'
-     +'<span class="tags"><span class="pill '+st.key+'">'+st.label+'</span><span>'+esc(periodText(w))+'</span><span>'+pl(w.qty,'bouteille')+'</span></span></div>'
+    return '<div class="prio-row"><button type="button" class="prio-main" data-act="edit" data-id="'+esc(w.id)+'"><span><b>'+esc(w.name)+'</b> <span class="muted">'+esc(w.vintage==null?'':w.vintage)+'</span></span>'
+     +'<span class="tags"><span class="pill '+st.key+'">'+st.label+'</span><span>'+esc(periodText(w))+'</span><span>'+pl(w.qty,'bouteille')+'</span></span></button>'
      +'<button class="btn btn-small" type="button" data-act="dec" data-id="'+esc(w.id)+'"'+(canWrite?'':' disabled')+'>Sortir 1</button></div>';}).join('')
     :'<div class="notice"><p>Aucune bouteille à presser pour l’instant.</p></div>';
   renderTimeline(all);
@@ -579,12 +580,12 @@ function renderTimeline(all){
   var cols=end-start+1, CW=54;
   var now=new Date(), doy=(now-new Date(YEAR,0,0))/864e5, todayX=((YEAR-start)+doy/365)*CW;
   var labels='<div class="tl-head"></div>'+list.map(function(w){var out=(w.qty||0)<=0;
-    return '<div class="tl-label'+(out?' is-out':'')+'"><b>'+esc(w.name)+'</b><span>'+esc(w.vintage==null?'':w.vintage)+(out?' · épuisé':' · ×'+w.qty)+'</span></div>';}).join('');
+    return '<div class="tl-label'+(out?' is-out':'')+'" role="button" tabindex="0" data-act="edit" data-id="'+esc(w.id)+'"><b>'+esc(w.name)+'</b><span>'+esc(w.vintage==null?'':w.vintage)+(out?' · épuisé':' · ×'+w.qty)+'</span></div>';}).join('');
   var years='';for(var y=start;y<=end;y++)years+='<span'+(y===YEAR?' class="cur"':'')+'>'+y+'</span>';
   var rows=list.map(function(w,i){var out=(w.qty||0)<=0, st=statusOf(w);
     var from=num(w.drinkFrom), to=num(w.drinkTo); if(from==null)from=start; if(to==null)to=end;
     var left=(from-start)*CW+2, width=(to-from+1)*CW-4;
-    return '<div class="tl-row"><div class="bar '+(out?'is-out':st.key)+'" style="left:'+left+'px;width:'+width+'px" title="'+esc(w.name+' : '+periodText(w))+'"></div></div>';}).join('');
+    return '<div class="tl-row"><div class="bar '+(out?'is-out':st.key)+'" role="button" tabindex="0" data-act="edit" data-id="'+esc(w.id)+'" style="left:'+left+'px;width:'+width+'px" title="'+esc(w.name+' : '+periodText(w))+'"></div></div>';}).join('');
   box.innerHTML='<div class="tl-wrap"><div class="tl-labels">'+labels+'</div>'
     +'<div class="tl-scroll" id="tl-scroll"><div class="tl-canvas" style="--cw:'+CW+'px;width:'+(cols*CW)+'px">'
     +'<div class="tl-colnow" style="left:'+((YEAR-start)*CW)+'px;width:'+CW+'px"></div>'
@@ -894,7 +895,8 @@ function go(v){if(location.hash==='#'+v)route();else location.hash='#'+v;}
 $('#sheet-fields').innerHTML=fieldsHTML('s'); $('#add-fields').innerHTML=fieldsHTML('a');
 hookWindow($('#sheet-fields')); hookWindow($('#add-fields'));
 fillForm($('#add-fields'),{qty:1,origin:'Achat',type:'Rouge'});
-$('#list').addEventListener('click',onListClick); $('#prio').addEventListener('click',onListClick);
+$('#list').addEventListener('click',onListClick); $('#prio').addEventListener('click',onListClick); $('#tl').addEventListener('click',onListClick);
+$('#tl').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var t=e.target.closest('[data-act=edit]');if(t){e.preventDefault();openSheet(t.dataset.id);}}});
 $('#q').addEventListener('input',function(e){query=e.target.value;renderCave();});
 function setFilterOpen(o){$('#chips').hidden=!o;$('#filter-btn').setAttribute('aria-expanded',o?'true':'false');}
 $('#filter-btn').addEventListener('click',function(e){e.stopPropagation();setFilterOpen($('#chips').hidden);});
