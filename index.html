@@ -209,6 +209,11 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 @media (min-width:700px){.sheet{align-items:center}.sheet-panel{border-radius:22px;max-height:88%}}
 
 
+.free{margin:10px 12px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.free summary{cursor:pointer;font-weight:600;padding:12px 14px}
+.free ul{list-style:none;margin:0;padding:0 14px 10px;display:grid;gap:2px}
+.free li{display:flex;gap:8px;align-items:baseline}
+.free li button{background:none;border:0;padding:6px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
 .ck-bar{margin-bottom:12px}
 .ck-bar summary{cursor:pointer;font-weight:600;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .ck-bar[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -567,6 +572,7 @@ function renderSuivi(){
     :'<div class="notice"><p>Aucune bouteille à presser pour l’instant.</p></div>';
   renderTimeline(all);
 }
+var freeOpen=false;
 function renderTimeline(all){
   var box=$('#tl'), prev=$('#tl-scroll');
   var keep=prev?prev.scrollLeft:null;
@@ -590,7 +596,8 @@ function renderTimeline(all){
     +'<div class="tl-scroll" id="tl-scroll"><div class="tl-canvas" style="--cw:'+CW+'px;width:'+(cols*CW)+'px">'
     +'<div class="tl-colnow" style="left:'+((YEAR-start)*CW)+'px;width:'+CW+'px"></div>'
     +'<div class="tl-years">'+years+'</div>'+rows+'<div class="tl-today" style="left:'+todayX+'px"></div></div></div></div>'
-    +(free.length?'<p class="foot" style="margin-right:12px">Sans période définie : '+free.map(function(w){return esc(w.name);}).join(', ')+'.</p>':'');
+    +(free.length?'<details class="free" id="tl-free"'+(freeOpen?' open':'')+'><summary>Sans période définie ('+free.length+')</summary><ul>'+free.map(function(w){return '<li><button type="button" data-act="edit" data-id="'+esc(w.id)+'">'+esc(w.name)+'</button><span class="muted">'+((w.qty||0)>0?' ×'+w.qty:' · épuisé')+'</span></li>';}).join('')+'</ul></details>':'');
+  var fd=$('#tl-free'); if(fd)fd.addEventListener('toggle',function(){freeOpen=fd.open;});
   var sc=$('#tl-scroll');
   if(sc){sc.scrollLeft=keep!=null?keep:Math.max(0,todayX-sc.clientWidth*0.35);}
 }
