@@ -317,7 +317,7 @@ html,body{margin:0}
   </section>
 
   <section class="view" id="view-cocktails" hidden>
-    <div id="ck-favs"></div>
+    <details class="ck-bar" id="ck-favs"><summary id="ck-fvsum">★ Mes favoris</summary><div class="ck-fbody" id="ck-favbody"></div></details>
     <details class="ck-bar" id="ck-find"><summary id="ck-fsum">Avec ce que j’ai sous la main</summary>
       <div class="ck-fbody"><p class="hint">Touche les alcools et ingrédients que tu as, ou écris-les, et je te propose les cocktails possibles.</p>
       <div class="ck-chips" id="ck-chips"></div>
@@ -986,7 +986,9 @@ function renderCocktails(){
     if(c[0]!==cur){cur=c[0];h+='<h2 class="ck-sec">'+esc(cur)+'</h2>';}
     h+=ch; shown++;
   });
-  $('#ck-favs').innerHTML='<h2 class="ck-sec" style="margin-top:0">★ Mes favoris'+(favH?'':' (aucun)')+'</h2>'+(favH||'<p class="ck-empty" style="padding:8px 0">Touche l’étoile d’un cocktail pour l’ajouter ici.</p>');
+  var nf=(favH.match(/class="card ck"/g)||[]).length;
+  $('#ck-fvsum').textContent='★ Mes favoris ('+nf+')';
+  $('#ck-favbody').innerHTML=favH||'<p class="ck-empty" style="padding:8px 0">Touche l’étoile d’un cocktail pour l’ajouter ici.</p>';
   $('#ck-list').innerHTML=shown?h:'<p class="ck-empty">Aucun cocktail prêt pour le moment. Coche ce que tu as dans « Mon bar ».</p>';
 }
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.px){var p=Object.assign({},ckPantry());if(t.checked)p[t.dataset.px]=1;else delete p[t.dataset.px];Store.setMeta('pantry',p);renderCocktails();}});
