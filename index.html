@@ -240,6 +240,10 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 .ck-addf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
 .ck-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .ck-grp{font-size:15px;font-weight:600;margin:14px 0 8px}
+.ck{position:relative}
+.ck .fav{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;border-radius:50%}
+.ck .fav[aria-pressed="true"]{color:#d8a31a}
+#ck-favs{margin-bottom:12px}
 .ck-empty{color:var(--muted);text-align:center;padding:24px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
@@ -313,6 +317,7 @@ html,body{margin:0}
   </section>
 
   <section class="view" id="view-cocktails" hidden>
+    <div id="ck-favs"></div>
     <details class="ck-bar" id="ck-find"><summary id="ck-fsum">Avec ce que j’ai sous la main</summary>
       <div class="ck-fbody"><p class="hint">Touche les alcools et ingrédients que tu as, ou écris-les, et je te propose les cocktails possibles.</p>
       <div class="ck-chips" id="ck-chips"></div>
@@ -912,7 +917,7 @@ function ckCard(c,have){
   var ing=c[2].map(function(i){var k=i[1];return {q:i[0],k:k,note:i[2],ok:k==='eau'||!!have[k],label:k==='eau'?'Eau fraîche':ckLabel(k)};});
   var miss=ing.filter(function(x){return !x.ok;});
   var badge=miss.length?'<span class="st no">Il manque : '+miss.map(function(x){return esc(x.label.toLowerCase());}).join(', ')+'</span>':'<span class="st ok">Tu as tout</span>';
-  return {miss:miss.length,html:'<article class="card ck"><h3>'+esc(c[1])+badge+'</h3><ul>'+ing.map(function(x){
+  return {miss:miss.length,html:'<article class="card ck">'+favBtn(c[1])+'<h3>'+esc(c[1])+badge+'</h3><ul>'+ing.map(function(x){
     return '<li class="'+(x.ok?'have':'miss')+'"><span class="q">'+esc(x.q)+'</span><span class="b">'+esc(x.label)+(x.note?' <small>('+esc(x.note)+')</small>':'')+'</span></li>';}).join('')+'</ul><p>'+esc(c[3])+'</p></article>'};
 }
 function renderCkFind(){
@@ -952,6 +957,12 @@ document.addEventListener('click',function(e){
     ckSetHave(h2);renderCkFind();toast(n?n+' bouteilles de ta cave ajoutées.':'Rien de reconnu en cave.');}
 });
 document.addEventListener('submit',function(e){if(e.target&&e.target.id==='ck-addf'){e.preventDefault();var i=$('#ck-add');ckAddText(i.value);i.value='';}});
+/* favoris */
+var CK_FAV_DEFAULT=['Blue Lagoon','Piña colada','Spritz Aperol','Margarita'];
+function ckFavs(){var v=Store.getMeta('ckfav');if(!v){v={};CK_FAV_DEFAULT.forEach(function(n){v[n]=1;});Store.setMeta('ckfav',v);}return v;}
+function ckSetFavs(h){Store.setMeta('ckfav',h);}
+function favBtn(n){var on=!!ckFavs()[n];return '<button type="button" class="fav" data-fav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'">'+(on?'★':'☆')+'</button>';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fav]');if(!b)return;var h=Object.assign({},ckFavs()),n=b.dataset.fav;if(h[n])delete h[n];else h[n]=1;ckSetFavs(h);renderCocktails();});
 function renderCocktails(){
   renderCkFind();
   var pan=ckPantry(), stock={}; Object.keys(BOT).forEach(function(k){stock[k]=ckInStock(k);});
@@ -962,16 +973,20 @@ function renderCocktails(){
   $('#ck-pantry').innerHTML=keys.map(function(k){return '<label><input type="checkbox" data-px="'+k+'"'+(pan[k]?' checked':'')+'> <span>'+esc(EXTRA[k])+' <small>('+(uses[k]||0)+')</small></span></label>';}).join('');
   var nReady=st.filter(function(x){return x.ready;}).length;
   $('#ck-sum').textContent='Mon bar : ce que j’ai déjà ('+nReady+' cocktails prêts sur '+COCKTAILS.length+')';
-  var only=$('#ck-only').getAttribute('aria-pressed')==='true', h='', cur='', shown=0;
+  var only=$('#ck-only').getAttribute('aria-pressed')==='true', h='', cur='', shown=0, favH='';
   COCKTAILS.forEach(function(c,i){
-    var s=st[i]; if(only&&!s.ready)return;
-    if(c[0]!==cur){cur=c[0];h+='<h2 class="ck-sec">'+esc(cur)+'</h2>';}
+    var s=st[i];
     var miss=s.ing.filter(function(x){return !x.ok;});
     var badge=s.ready?'<span class="st ok">Prêt</span>':(s.canBottles?'<span class="st no">À acheter : '+miss.map(function(x){return esc(x.label.toLowerCase());}).join(', ')+'</span>':'<span class="st no">Bouteille manquante</span>');
-    h+='<article class="card ck"><h3>'+esc(c[1])+badge+'</h3><ul>'+s.ing.map(function(x){
+    var ch='<article class="card ck">'+favBtn(c[1])+'<h3>'+esc(c[1])+badge+'</h3><ul>'+s.ing.map(function(x){
       return '<li class="'+(x.ok?'have':'miss')+'"><span class="q">'+esc(x.q)+'</span><span class="b">'+esc(x.label)+(x.note?' <small>('+esc(x.note)+')</small>':'')+(x.ok?'':' + à ajouter')+'</span></li>';
-    }).join('')+'</ul><p>'+esc(c[3])+'</p></article>'; shown++;
+    }).join('')+'</ul><p>'+esc(c[3])+'</p></article>';
+    if(ckFavs()[c[1]])favH+=ch;
+    if(only&&!s.ready)return;
+    if(c[0]!==cur){cur=c[0];h+='<h2 class="ck-sec">'+esc(cur)+'</h2>';}
+    h+=ch; shown++;
   });
+  $('#ck-favs').innerHTML='<h2 class="ck-sec" style="margin-top:0">★ Mes favoris'+(favH?'':' (aucun)')+'</h2>'+(favH||'<p class="ck-empty" style="padding:8px 0">Touche l’étoile d’un cocktail pour l’ajouter ici.</p>');
   $('#ck-list').innerHTML=shown?h:'<p class="ck-empty">Aucun cocktail prêt pour le moment. Coche ce que tu as dans « Mon bar ».</p>';
 }
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.px){var p=Object.assign({},ckPantry());if(t.checked)p[t.dataset.px]=1;else delete p[t.dataset.px];Store.setMeta('pantry',p);renderCocktails();}});
