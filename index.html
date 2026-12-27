@@ -837,10 +837,11 @@ var BOT={
   curacao:/blue curacao/, pisang:/pisang/, soho:/soho.*litchi/, coco:/coconut/, limoncello:/limoncello/, baileys:/baileys/,
   elisira:/elisira/, diamanda:/diamanda/, pastis:/pastis/, porto:/porto|sandeman/, hydromel:/hydromel/,
   hydropomme:/hydromel.*pomme/, hydrooriginal:/hydromel.*original/, soplica:/soplica/, couilles:/couilles de singe/,
-  nozeco:/nozeco/, morand:/morand/
+  nozeco:/nozeco/, morand:/morand/,
+  campari:/campari/, triplesec:/cointreau|triple sec/, kahlua:/kahlua|liqueur de cafe/, amaretto:/amaretto/
 };
-var BOTN={gin:'Gin',vodka:'Vodka',peach:'Vodka pêche',keglevich:'Vodka pamplemousse',tequila:'Tequila',rhum:'Rhum',whisky:'Whisky',cognac:'Cognac',aperol:'Aperol',bitterol:'Bitterol',vermrouge:'Vermouth rouge',lillet:'Lillet',prosecco:'Prosecco',bulles:'Vin pétillant',curacao:'Blue Curaçao',pisang:'Pisang',soho:'Soho litchi',coco:'Liqueur de coco',limoncello:'Limoncello',baileys:'Baileys',elisira:'Liqueur de mandarine',diamanda:'Liqueur d’amande',pastis:'Pastis',porto:'Porto',hydromel:'Hydromel',hydropomme:'Hydromel pomme-cannelle',hydrooriginal:'Hydromel original',soplica:'Liqueur de myrtille',couilles:'Couilles de Singe',nozeco:'Nozeco',morand:'Sirop Morand'};
-var EXTRA={tonic:'Tonic',soda:'Eau gazeuse / soda',citron:'Citron jaune',citronvert:'Citron vert',orange:'Orange',jusorange:'Jus d’orange',pamplemousse:'Jus de pamplemousse',ananas:'Jus d’ananas',gingerbeer:'Ginger beer',limonade:'Limonade',sucre:'Sirop de sucre',menthe:'Menthe',sel:'Sel',cafe:'Café chaud'};
+var BOTN={gin:'Gin',vodka:'Vodka',peach:'Vodka pêche',keglevich:'Vodka pamplemousse',tequila:'Tequila',rhum:'Rhum',whisky:'Whisky',cognac:'Cognac',aperol:'Aperol',bitterol:'Bitterol',vermrouge:'Vermouth rouge',lillet:'Lillet',prosecco:'Prosecco',bulles:'Vin pétillant',curacao:'Blue Curaçao',pisang:'Pisang',soho:'Soho litchi',coco:'Liqueur de coco',limoncello:'Limoncello',baileys:'Baileys',elisira:'Liqueur de mandarine',diamanda:'Liqueur d’amande',pastis:'Pastis',porto:'Porto',hydromel:'Hydromel',hydropomme:'Hydromel pomme-cannelle',hydrooriginal:'Hydromel original',soplica:'Liqueur de myrtille',couilles:'Couilles de Singe',nozeco:'Nozeco',morand:'Sirop Morand',campari:'Campari',triplesec:'Triple sec / Cointreau',kahlua:'Liqueur de café',amaretto:'Amaretto'};
+var EXTRA={tonic:'Tonic',soda:'Eau gazeuse / soda',citron:'Citron jaune',citronvert:'Citron vert',orange:'Orange',jusorange:'Jus d’orange',pamplemousse:'Jus de pamplemousse',ananas:'Jus d’ananas',gingerbeer:'Ginger beer',limonade:'Limonade',sucre:'Sirop de sucre',menthe:'Menthe',sel:'Sel',cafe:'Café chaud',cola:'Cola',cremecoco:'Crème de coco',cranberry:'Jus de cranberry',tomate:'Jus de tomate',angostura:'Angostura',grenadine:'Grenadine',creme:'Crème liquide / lait'};
 var COCKTAILS=[
  ['Apéritifs','Spritz Aperol',[['6 cl','prosecco'],['4 cl','aperol'],['2 cl','soda'],['1','orange','tranche']],'Glaçons dans un grand verre, prosecco, Aperol, un trait d’eau gazeuse, tranche d’orange.'],
  ['Apéritifs','Spritz Bitterol',[['6 cl','prosecco'],['4 cl','bitterol'],['2 cl','soda'],['1','orange','tranche']],'Comme un spritz Aperol, avec le Bitterol : un peu plus amer.'],
@@ -871,7 +872,24 @@ var COCKTAILS=[
  ['Hiver et digestifs','Sidecar',[['5 cl','cognac'],['2 cl','elisira'],['2 cl','citron','jus']],'Secouer sur glace, filtrer dans un verre froid. La mandarine remplace le triple sec.'],
  ['Hiver et digestifs','Mauresque',[['4 cl','pastis'],['2 cl','diamanda'],['15 cl','eau','eau fraîche']],'Pastis et liqueur d’amande (en place de l’orgeat), eau bien fraîche.'],
  ['Hiver et digestifs','Porto tonic',[['5 cl','porto'],['10 cl','tonic'],['1','citron','zeste']],'Glaçons, porto, tonic, zeste de citron.'],
- ['Hiver et digestifs','Baileys café',[['5 cl','baileys'],['10 cl','cafe']],'Baileys dans un café chaud. Ou simplement sur glace.']
+ ['Hiver et digestifs','Baileys café',[['5 cl','baileys'],['10 cl','cafe']],'Baileys dans un café chaud. Ou simplement sur glace.'],
+ ['Classiques rhum','Mojito',[['5 cl','rhum'],['1/2','citronvert','jus pressé'],['2 c. à c.','sucre'],['8','menthe','feuilles'],['','soda','à compléter']],'Froisse la menthe avec le sucre et le citron vert, ajoute le rhum et de la glace pilée, complète de soda.'],
+ ['Classiques rhum','Piña colada',[['5 cl','rhum'],['9 cl','ananas'],['3 cl','cremecoco']],'Tout au shaker avec de la glace, ou mixé avec des glaçons. Servir bien froid, avec une tranche d’ananas si tu en as.'],
+ ['Classiques rhum','Daïquiri',[['6 cl','rhum'],['3 cl','citronvert','jus pressé'],['1 c. à c.','sucre']],'Shaker énergique avec de la glace, filtrer dans une coupe froide.'],
+ ['Classiques rhum','Cuba libre',[['5 cl','rhum'],['12 cl','cola'],['1/2','citronvert','jus pressé']],'Verre rempli de glaçons, rhum, jus de citron vert, cola.'],
+ ['Classiques rhum','Dark’n’Stormy',[['5 cl','rhum'],['10 cl','gingerbeer'],['1/2','citronvert','jus pressé']],'Ginger beer sur glace, citron vert, le rhum versé en dernier sur le dessus.'],
+ ['Classiques tequila','Margarita',[['5 cl','tequila'],['2 cl','triplesec'],['2,5 cl','citronvert','jus pressé'],['','sel','pour le bord du verre']],'Givre le bord du verre au sel, shaker avec de la glace, filtre dans le verre.'],
+ ['Classiques tequila','Tequila sunrise',[['5 cl','tequila'],['10 cl','jusorange'],['1,5 cl','grenadine']],'Tequila et jus d’orange sur glace, la grenadine versée doucement au fond sans mélanger.'],
+ ['Classiques vodka','Cosmopolitan',[['4 cl','vodka'],['1,5 cl','triplesec'],['3 cl','cranberry'],['1,5 cl','citronvert','jus pressé']],'Shaker avec de la glace, filtrer dans une coupe, zeste d’orange.'],
+ ['Classiques vodka','Bloody Mary',[['4,5 cl','vodka'],['9 cl','tomate'],['1,5 cl','citron','jus pressé'],['','sel','une pincée']],'Sur glace, mélanger doucement. Poivre, Tabasco et Worcestershire selon ton goût.'],
+ ['Classiques vodka','Screwdriver',[['5 cl','vodka'],['10 cl','jusorange']],'Glaçons, vodka, jus d’orange, un tour de cuillère.'],
+ ['Classiques vodka','Espresso martini',[['5 cl','vodka'],['3 cl','kahlua'],['3 cl','cafe','fort, refroidi']],'Shaker très énergique avec beaucoup de glace pour faire la mousse, filtrer dans une coupe.'],
+ ['Classiques vodka','White Russian',[['5 cl','vodka'],['3 cl','kahlua'],['3 cl','creme']],'Vodka et liqueur de café sur glace, la crème versée sur le dessus.'],
+ ['Classiques whisky et autres','Old Fashioned',[['6 cl','whisky'],['1 c. à c.','sucre'],['2 traits','angostura'],['1','orange','zeste']],'Dissous le sucre avec l’angostura, ajoute le whisky et un gros glaçon, zeste d’orange.'],
+ ['Classiques whisky et autres','Whisky sour',[['5 cl','whisky'],['2,5 cl','citron','jus pressé'],['1 c. à c.','sucre']],'Shaker avec de la glace, filtrer sur glaçons.'],
+ ['Classiques whisky et autres','Amaretto sour',[['5 cl','diamanda'],['3 cl','citron','jus pressé'],['1 c. à c.','sucre']],'Shaker avec de la glace, filtrer sur glaçons. Fait avec ta liqueur d’amande.'],
+ ['Classiques whisky et autres','Negroni',[['3 cl','gin'],['3 cl','campari'],['3 cl','vermrouge'],['1','orange','zeste']],'Tout dans un verre à whisky avec de gros glaçons, remuer, zeste d’orange.'],
+ ['Classiques whisky et autres','Mimosa',[['7,5 cl','bulles'],['7,5 cl','jusorange']],'Jus d’orange frais dans une flûte, complète de bulles bien froides.']
 ];
 EXTRA.eau=null;
 function ckInStock(key){var re=BOT[key];return allWines().filter(function(w){return !w.deleted&&(w.qty||0)>0&&re.test(norm([w.name,w.producer,w.type].join(' ')));});}
