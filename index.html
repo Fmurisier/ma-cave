@@ -232,6 +232,13 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 .ck li.miss{color:var(--accent-text);font-weight:600}
 .ck li.have .b{color:var(--ok-ink)}
 .ck p{margin:0;font-size:13.5px;color:var(--muted)}
+.ck-find{margin-bottom:16px}
+.ck-find p.hint{margin:0 0 10px;color:var(--muted);font-size:14px}
+.ck-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;max-height:230px;overflow:auto;padding:2px}
+.ck-addf{display:flex;gap:8px;margin-bottom:10px}
+.ck-addf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.ck-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.ck-grp{font-size:15px;font-weight:600;margin:14px 0 8px}
 .ck-empty{color:var(--muted);text-align:center;padding:24px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
@@ -305,6 +312,12 @@ html,body{margin:0}
   </section>
 
   <section class="view" id="view-cocktails" hidden>
+    <section class="ck-find" id="ck-find"><h2 class="ck-sec" style="margin-top:0">Avec ce que j’ai sous la main</h2>
+      <p class="hint">Touche les alcools et ingrédients que tu as, ou écris-les, et je te propose les cocktails possibles.</p>
+      <div class="ck-chips" id="ck-chips"></div>
+      <form class="ck-addf" id="ck-addf"><input id="ck-add" type="text" placeholder="Ajouter un ingrédient (ex. rhum, menthe)" enterkeyhint="done" autocomplete="off"><button class="btn btn-small" type="submit">Ajouter</button></form>
+      <div class="ck-acts"><button class="btn btn-small btn-ghost" type="button" id="ck-fromcave">Ajouter ce qui est en cave</button><button class="btn btn-small btn-ghost" type="button" id="ck-clear">Tout effacer</button></div>
+      <div id="ck-res"></div></section>
     <details class="ck-bar" id="ck-bar"><summary id="ck-sum">Mon bar : ce que j’ai déjà</summary><div class="ck-pantry" id="ck-pantry"></div></details>
     <div class="filterbar"><button class="chip" type="button" id="ck-only" aria-pressed="false">Seulement ceux que je peux faire</button></div>
     <div id="ck-list"></div>
@@ -872,7 +885,55 @@ function ckStatus(c,pan,stock){
   });
   return {ing:ing,ready:ing.every(function(x){return x.ok;}),canBottles:ing.every(function(x){return !x.bottle||x.ok;})};
 }
+/* recherche par ingrédients */
+function ckHave(){return Store.getMeta('ckhave')||{};}
+function ckSetHave(h){Store.setMeta('ckhave',h);}
+function ckLabel(k){return BOTN[k]||EXTRA[k]||k;}
+function ckCard(c,have){
+  var ing=c[2].map(function(i){var k=i[1];return {q:i[0],k:k,note:i[2],ok:k==='eau'||!!have[k],label:k==='eau'?'Eau fraîche':ckLabel(k)};});
+  var miss=ing.filter(function(x){return !x.ok;});
+  var badge=miss.length?'<span class="st no">Il manque : '+miss.map(function(x){return esc(x.label.toLowerCase());}).join(', ')+'</span>':'<span class="st ok">Tu as tout</span>';
+  return {miss:miss.length,html:'<article class="card ck"><h3>'+esc(c[1])+badge+'</h3><ul>'+ing.map(function(x){
+    return '<li class="'+(x.ok?'have':'miss')+'"><span class="q">'+esc(x.q)+'</span><span class="b">'+esc(x.label)+(x.note?' <small>('+esc(x.note)+')</small>':'')+'</span></li>';}).join('')+'</ul><p>'+esc(c[3])+'</p></article>'};
+}
+function renderCkFind(){
+  var have=ckHave(), uses={};
+  COCKTAILS.forEach(function(c){c[2].forEach(function(x){uses[x[1]]=(uses[x[1]]||0)+1;});});
+  var keys=Object.keys(uses).filter(function(k){return k!=='eau'&&(BOTN[k]||EXTRA[k]);});
+  keys.sort(function(a,b){var ba=BOT[a]?0:1,bb=BOT[b]?0:1;return ba-bb||(uses[b]-uses[a])||ckLabel(a).localeCompare(ckLabel(b),'fr');});
+  $('#ck-chips').innerHTML=keys.map(function(k){return '<button type="button" class="chip" data-hk="'+k+'" aria-pressed="'+(have[k]?'true':'false')+'">'+esc(ckLabel(k))+'</button>';}).join('');
+  var sel=Object.keys(have).filter(function(k){return have[k];});
+  if(!sel.length){$('#ck-res').innerHTML='';return;}
+  var groups={0:[],1:[],2:[]};
+  COCKTAILS.forEach(function(c){
+    if(!c[2].some(function(x){return have[x[1]];}))return;
+    var r=ckCard(c,have); if(r.miss<=2)groups[r.miss].push(r.html);
+  });
+  var T=['Tu peux les faire','Il manque 1 ingrédient','Il manque 2 ingrédients'], h='';
+  [0,1,2].forEach(function(n){if(groups[n].length)h+='<h3 class="ck-grp">'+T[n]+' ('+groups[n].length+')</h3>'+groups[n].join('');});
+  $('#ck-res').innerHTML=h||'<p class="ck-empty">Aucun cocktail ne colle avec cette sélection. Ajoute d’autres ingrédients.</p>';
+}
+function ckAddText(t){
+  t=norm(t); if(t.length<2)return;
+  var h=Object.assign({},ckHave()), n=0;
+  Object.keys(BOTN).concat(Object.keys(EXTRA)).forEach(function(k){
+    var l=ckLabel(k); if(!l)return; l=norm(l);
+    if(l.indexOf(t)>-1||t.indexOf(l)>-1||(BOT[k]&&BOT[k].test(t))||k.indexOf(t)===0){h[k]=1;n++;}
+  });
+  if(!n){toast('Aucune recette n’utilise « '+t+' ».');return;}
+  ckSetHave(h); renderCkFind();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-hk]');
+  if(b){var h=Object.assign({},ckHave());if(h[b.dataset.hk])delete h[b.dataset.hk];else h[b.dataset.hk]=1;ckSetHave(h);renderCkFind();return;}
+  if(e.target.closest&&e.target.closest('#ck-clear')){ckSetHave({});renderCkFind();return;}
+  if(e.target.closest&&e.target.closest('#ck-fromcave')){
+    var h2=Object.assign({},ckHave()),n=0;Object.keys(BOT).forEach(function(k){if(ckInStock(k).length){h2[k]=1;n++;}});
+    ckSetHave(h2);renderCkFind();toast(n?n+' bouteilles de ta cave ajoutées.':'Rien de reconnu en cave.');}
+});
+document.addEventListener('submit',function(e){if(e.target&&e.target.id==='ck-addf'){e.preventDefault();var i=$('#ck-add');ckAddText(i.value);i.value='';}});
 function renderCocktails(){
+  renderCkFind();
   var pan=ckPantry(), stock={}; Object.keys(BOT).forEach(function(k){stock[k]=ckInStock(k);});
   var st=COCKTAILS.map(function(c){return ckStatus(c,pan,stock);});
   // mon bar
