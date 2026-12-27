@@ -232,8 +232,9 @@ legend{font-size:12px;font-weight:600;color:var(--muted);padding:0 6px}
 .ck li.miss{color:var(--accent-text);font-weight:600}
 .ck li.have .b{color:var(--ok-ink)}
 .ck p{margin:0;font-size:13.5px;color:var(--muted)}
-.ck-find{margin-bottom:16px}
-.ck-find p.hint{margin:0 0 10px;color:var(--muted);font-size:14px}
+.ck-fbody{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius)}
+#ck-res{margin-bottom:12px}
+.ck-fbody p.hint{margin:0 0 10px;color:var(--muted);font-size:14px}
 .ck-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;max-height:230px;overflow:auto;padding:2px}
 .ck-addf{display:flex;gap:8px;margin-bottom:10px}
 .ck-addf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
@@ -312,12 +313,12 @@ html,body{margin:0}
   </section>
 
   <section class="view" id="view-cocktails" hidden>
-    <section class="ck-find" id="ck-find"><h2 class="ck-sec" style="margin-top:0">Avec ce que j’ai sous la main</h2>
-      <p class="hint">Touche les alcools et ingrédients que tu as, ou écris-les, et je te propose les cocktails possibles.</p>
+    <details class="ck-bar" id="ck-find"><summary id="ck-fsum">Avec ce que j’ai sous la main</summary>
+      <div class="ck-fbody"><p class="hint">Touche les alcools et ingrédients que tu as, ou écris-les, et je te propose les cocktails possibles.</p>
       <div class="ck-chips" id="ck-chips"></div>
       <form class="ck-addf" id="ck-addf"><input id="ck-add" type="text" placeholder="Ajouter un ingrédient (ex. rhum, menthe)" enterkeyhint="done" autocomplete="off"><button class="btn btn-small" type="submit">Ajouter</button></form>
-      <div class="ck-acts"><button class="btn btn-small btn-ghost" type="button" id="ck-fromcave">Ajouter ce qui est en cave</button><button class="btn btn-small btn-ghost" type="button" id="ck-clear">Tout effacer</button></div>
-      <div id="ck-res"></div></section>
+      <div class="ck-acts"><button class="btn btn-small btn-ghost" type="button" id="ck-fromcave">Ajouter ce qui est en cave</button><button class="btn btn-small btn-ghost" type="button" id="ck-clear">Tout effacer</button></div></div></details>
+    <div id="ck-res"></div>
     <details class="ck-bar" id="ck-bar"><summary id="ck-sum">Mon bar : ce que j’ai déjà</summary><div class="ck-pantry" id="ck-pantry"></div></details>
     <div class="filterbar"><button class="chip" type="button" id="ck-only" aria-pressed="false">Seulement ceux que je peux faire</button></div>
     <div id="ck-list"></div>
@@ -921,6 +922,7 @@ function renderCkFind(){
   keys.sort(function(a,b){var ba=BOT[a]?0:1,bb=BOT[b]?0:1;return ba-bb||(uses[b]-uses[a])||ckLabel(a).localeCompare(ckLabel(b),'fr');});
   $('#ck-chips').innerHTML=keys.map(function(k){return '<button type="button" class="chip" data-hk="'+k+'" aria-pressed="'+(have[k]?'true':'false')+'">'+esc(ckLabel(k))+'</button>';}).join('');
   var sel=Object.keys(have).filter(function(k){return have[k];});
+  $('#ck-fsum').textContent='Avec ce que j’ai sous la main'+(sel.length?' ('+sel.length+' choisis)':'');
   if(!sel.length){$('#ck-res').innerHTML='';return;}
   var groups={0:[],1:[],2:[]};
   COCKTAILS.forEach(function(c){
