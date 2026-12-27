@@ -253,6 +253,7 @@ html,body{margin:0}
 .thumb.big img{cursor:zoom-in}
 #lb{z-index:90;align-items:center}
 #lb img{position:relative;max-width:94vw;max-height:88vh;border-radius:12px;background:#000}
+.thumb img[data-zoom]{cursor:zoom-in}
 </style>
 </head><body>
 <div id="app">
@@ -494,7 +495,7 @@ function checkWindow(d){
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},2600);}
 function thumbHTML(w){
   var c='var(--t-'+TYPE_KEY[normType(w.type)]+')';
-  return '<span class="thumb" style="--c:'+c+'">'+(w.photo?'<img alt="" src="'+esc(w.photo)+'">':BOTTLE)+'</span>';
+  return '<span class="thumb" style="--c:'+c+'">'+(w.photo?'<img alt="" data-zoom src="'+esc(w.photo)+'">':BOTTLE)+'</span>';
 }
 function wineCard(w){
   var st=statusOf(w), out=(w.qty||0)<=0;
@@ -1102,6 +1103,11 @@ $('#sync-now').addEventListener('click',function(){Sync.run(true);});
 $('#sync-off').addEventListener('click',function(){Sync.off();});
 $('#sync-export').addEventListener('click',exportJSON);
 $('#sync-import').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)importJSON(f);});
+/* zoom photo : un clic sur n'importe quelle photo l'agrandit */
+document.addEventListener('click',function(e){
+  var im=e.target.closest&&e.target.closest('img[data-zoom]');
+  if(im&&im.src){e.preventDefault();e.stopPropagation();$('#lb-img').src=im.src;$('#lb').hidden=false;}
+},true);
 $('#lb').addEventListener('click',function(){$('#lb').hidden=true;});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#sync-sheet').hidden)closeSync();if(!$('#lb').hidden)$('#lb').hidden=true;}});
 window.addEventListener('online',function(){renderHeader();Sync.run(false);});
